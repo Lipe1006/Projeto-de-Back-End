@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>DoaUniforme - Uniformes Disponíveis</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Uniformes Escolares para Doação</h2>
+        <a th:href="@{/uniformes/novo}" class="btn btn-success">+ Cadastrar Uniforme</a>
+    </div>
+
+    <form th:action="@{/uniformes}" method="get" class="card card-body mb-4 shadow-sm">
+        <div class="row g-2">
+            <div class="col-md-3">
+                <input type="text" name="escola" th:value="${escola}" class="form-control" placeholder="Filtrar por escola">
+            </div>
+            <div class="col-md-3">
+                <input type="text" name="tipo" th:value="${tipo}" class="form-control" placeholder="Tipo (ex: Camiseta, Calça)">
+            </div>
+            <div class="col-md-2">
+                <input type="text" name="tamanho" th:value="${tamanho}" class="form-control" placeholder="Tamanho (P, M, 12...)">
+            </div>
+            <div class="col-md-2">
+                <select name="status" class="form-select">
+                    <option value="">Todos os status</option>
+                    <option th:each="st : ${statusList}" th:value="${st}" th:text="${st.descricao}"
+                            th:selected="${st == statusSelecionado}"></option>
+                </select>
+            </div>
+            <div class="col-md-2 d-grid">
+                <button type="submit" class="btn btn-primary">Buscar</button>
+            </div>
+        </div>
+    </form>
+
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        <div class="col" th:each="u : ${uniformes}">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <span class="badge mb-2"
+                          th:classappend="${u.status.name() == 'DISPONIVEL'} ? 'bg-success' : (${u.status.name() == 'RESERVADA'} ? 'bg-warning text-dark' : 'bg-secondary')"
+                          th:text="${u.status.descricao}"></span>
+                    <h5 class="card-title" th:text="${u.tipo} + ' - Tam. ' + ${u.tamanho}"></h5>
+                    <h6 class="card-subtitle mb-2 text-muted" th:text="${u.escola}"></h6>
+                    <p class="card-text">
+                        <strong>Conservação:</strong> <span th:text="${u.estadoConservacao}"></span><br>
+                        <span th:text="${u.descricao}"></span>
+                    </p>
+                    <p class="small text-muted" th:if="${u.pontoColeta != null}">
+                        <strong>Ponto de Coleta:</strong> <span th:text="${u.pontoColeta.nome}"></span>
+                    </p>
+                </div>
+                <div class="card-footer bg-white d-flex justify-content-between flex-wrap gap-1">
+                    <a th:if="${u.status.name() == 'DISPONIVEL'}"
+                       th:href="@{/uniformes/{id}/solicitar(id=${u.id})}" class="btn btn-sm btn-success">Tenho Interesse</a>
+                    <a th:href="@{/uniformes/editar/{id}(id=${u.id})}" class="btn btn-sm btn-outline-primary">Editar</a>
+                    <a th:href="@{/uniformes/excluir/{id}(id=${u.id})}" class="btn btn-sm btn-outline-danger"
+                       onclick="return confirm('Excluir esta peça?')">Excluir</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
